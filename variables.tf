@@ -45,6 +45,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.postgresql_flexible_server_active_directory_administrators : (
+        can(regex("^[-\\w._()]+$", v.resource_group_name))
+      )
+    ])
+    error_message = "[from resourcegroups.ValidateName: must match ^[-\\w._()]+$]"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.postgresql_flexible_server_active_directory_administrators : (
         can(regex("^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$", v.object_id))
       )
     ])
@@ -61,11 +69,18 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.postgresql_flexible_server_active_directory_administrators : (
+        contains(["Group", "ServicePrincipal", "User"], v.principal_type)
+      )
+    ])
+    error_message = "must be one of: Group, ServicePrincipal, User"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.postgresql_flexible_server_active_directory_administrators : (
         can(regex("^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$", v.tenant_id))
       )
     ])
     error_message = "must be a valid UUID"
   }
-  # Note: 2 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
